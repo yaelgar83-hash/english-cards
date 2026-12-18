@@ -3,8 +3,15 @@ import { getAllWords } from './db';
 import type { Word } from './types';
 import Library from './Library';
 import ImportScreen from './ImportScreen';
+import Study from './Study';
 
-type Screen = 'library' | 'import';
+type Screen = 'library' | 'study' | 'import';
+
+const TABS: { id: Screen; icon: string; label: string }[] = [
+  { id: 'library', icon: '📚', label: 'ספריית מילים' },
+  { id: 'study', icon: '🃏', label: 'לימוד' },
+  { id: 'import', icon: '📥', label: 'ייבוא מ-Quizlet' },
+];
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('library');
@@ -29,6 +36,8 @@ export default function App() {
           <p className="muted center">טוען…</p>
         ) : screen === 'library' ? (
           <Library words={words} onChange={reload} onGoImport={() => setScreen('import')} />
+        ) : screen === 'study' ? (
+          <Study words={words} onChange={reload} onGoLibrary={() => setScreen('library')} />
         ) : (
           <ImportScreen
             words={words}
@@ -41,14 +50,12 @@ export default function App() {
       </main>
 
       <nav className="tabbar">
-        <button className={screen === 'library' ? 'active' : ''} onClick={() => setScreen('library')}>
-          <span className="tab-icon">📚</span>
-          ספריית מילים
-        </button>
-        <button className={screen === 'import' ? 'active' : ''} onClick={() => setScreen('import')}>
-          <span className="tab-icon">📥</span>
-          ייבוא מ-Quizlet
-        </button>
+        {TABS.map((t) => (
+          <button key={t.id} className={screen === t.id ? 'active' : ''} onClick={() => setScreen(t.id)}>
+            <span className="tab-icon">{t.icon}</span>
+            {t.label}
+          </button>
+        ))}
       </nav>
     </div>
   );

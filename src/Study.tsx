@@ -1,0 +1,151 @@
+import { useMemo, useState } from 'react';
+import type { Word } from './types';
+import Flashcards from './Flashcards';
+
+export type Direction = 'en-he' | 'he-en';
+
+interface Selection {
+  groups: string[]; // empty = every group
+  starredOnly: boolean;
+  hardOnly: boolean;
+  direction: Direction;
+  shuffle: boolean;
+}
+
+const NO_GROUP = '__none__';
+const STORE_KEY = 'ec.selection';
+
+function loadSelection(): Selection {
+  const base: Selection = { groups: [], starredOnly: false, hardOnly: false, direction: 'en-he', shuffle: true };
+  try {
+    return { ...base, ...JSON.parse(localStorage.getItem(STORE_KEY) ?? '{}') };
+  } catch {
+    return base;
+  }
+}
+
+/** A word she has got wrong and does not know well yet. */
+export function isHard(w: Word): boolean {
+  const total = w.stats.correct + w.stats.wrong;
+  return w.stats.wrong > 0 && w.stats.correct / total < 0.8;
+}
+
+interface Props {
+  words: Word[];
+  onChange: () => void;
+  onGoLibrary: () => void;
+}
+
+export default function Study({ words, onChange, onGoLibrary }: Props) {
+  const [sel, setSel] = useState<Selection>(loadSelection);
+  const [session, setSession] = useState<Word[] | null>(null);
+
+  const groups = useMemo(() => {
+    const named = [...new Set(words.map((w) => w.group).filter((g): g is string => !!g))].sort();
+    return words.some((w) => !w.group) && named.length ? [...named, NO_GROUP] : named;
+  }, [words]);
+
+  // Forget groups that no longer exist.
+  const activeGroups = sel.groups.filter((g) => groups.includes(g));
+
+  const chosen = useMemo(
+    () =>
+      words
+        .filter((w) => activeGroups.length === 0 || activeGroups.includes(w.group ?? NO_GROUP))
+        .filter((w) => !sel.starredOnly || w.starred)
+        .filter((w) => !sel.hardOnly || isHard(w)),
+    [words, activeGroups, sel.starredOnly, sel.hardOnly],
+  );
+
+  function update(patch: Partial<Selection>) {
+    const next = { ...sel, ...patch };
+    setSel(next);
+    localStorage.setItem(STORE_KEY, JSON.stringify(next));
+  }
+
+  function toggleGroup(g: string) {
+    update({ groups: activeGroups.includes(g) ? activeGroups.filter((x) => x !== g) : [...activeGroups, g] });
+  }
+
+  if (session) {
+    return (
+      <Flashcards
+        words={session}
+        direction={sel.direction}
+        shuffle={sel.shuffle}
+        onExit={() => {
+          setSession(null);
+          onChange();
+        }}
+      />
+    );
+  }
+
+  if (words.length === 0) {
+    return (
+      <div className="empty">
+        <div className="empty-icon">🃏</div>
+        <h2>עוד אין מילים ללמוד</h2>
+        <p className="muted">קודם מוסיפים מילים לספרייה.</p>
+        <button className="btn primary" onClick={onGoLibrary}>לספריית המילים</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="study-setup">
+      <h2>על אילו מילים נתאמן?</h2>
+
+      {groups.length > 0 && (
+        <section className="setup-block">
+          <h3>קבוצות</h3>
+          <div className="filters">
+            <button className={`chip ${activeGroups.length === 0 ? 'on' : ''}`} onClick={() => update({ groups: [] })}>
+              כל הקבוצות
+            </button>
+            {groups.map((g) => (
+              <button key={g} className={`chip ${activeGroups.includes(g) ? 'on' : ''}`} onClick={() => toggleGroup(g)}>
+                {g === NO_GROUP ? 'בלי קבוצה' : g}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="setup-block">
+        <h3>סינון</h3>
+        <label className="switch-row">
+          <input type="checkbox" checked={sel.starredOnly} onChange={(e) => update({ starredOnly: e.target.checked })} />
+          <span>★ רק מילים שסימנתי בכוכבית</span>
+        </label>
+        <label className="switch-row">
+          <input type="checkbox" checked={sel.hardOnly} onChange={(e) => update({ hardOnly: e.target.checked })} />
+          <span>רק מילים שעוד קשות לי (טעיתי בהן)</span>
+        </label>
+      </section>
+
+      <section className="setup-block">
+        <h3>מה יופיע קודם על הקלף?</h3>
+        <div className="segmented">
+          <button className={sel.direction === 'en-he' ? 'on' : ''} onClick={() => update({ direction: 'en-he' })}>
+            אנגלית ← לתרגם לעברית
+          </button>
+          <button className={sel.direction === 'he-en' ? 'on' : ''} onClick={() => update({ direction: 'he-en' })}>
+            עברית ← לתרגם לאנגלית
+          </button>
+        </div>
+        <label className="switch-row">
+          <input type="checkbox" checked={sel.shuffle} onChange={(e) => update({ shuffle: e.target.checked })} />
+          <span>לערבב את סדר המילים</span>
+        </label>
+      </section>
+
+      <div className="start-bar">
+        <span>{chosen.length === 0 ? 'אין מילים שמתאימות לבחירה' : `נבחרו ${chosen.length} מילים`}</span>
+        <button className="btn primary big" disabled={chosen.length === 0} onClick={() => setSession(chosen)}>
+          🃏 כרטיסיות
+        </button>
+      </div>
+    </div>
+  );
+}
