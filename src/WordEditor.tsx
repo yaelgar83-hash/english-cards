@@ -17,6 +17,7 @@ export default function WordEditor({ word, isNew, groups, onClose, onSaved }: Pr
   );
   const [chosen, setChosen] = useState(word.chosen);
   const [group, setGroup] = useState(word.group ?? '');
+  const [definition, setDefinition] = useState(word.definition ?? '');
   const [starred, setStarred] = useState(word.starred);
   const [error, setError] = useState('');
 
@@ -46,6 +47,7 @@ export default function WordEditor({ word, isNew, groups, onClose, onSaved }: Pr
       translations: kept.map((x) => x.t),
       chosen: newChosen,
       group: group.trim() || undefined,
+      definition: definition.trim() || undefined,
       starred,
     });
     onSaved();
@@ -107,6 +109,17 @@ export default function WordEditor({ word, isNew, groups, onClose, onSaved }: Pr
           </ul>
           <button className="btn small" onClick={addTranslation}>+ תרגום משלי</button>
         </div>
+
+        <label className="field">
+          <span>הסבר קצר באנגלית (לתרגיל ההתאמה, לא חובה)</span>
+          <input
+            dir="ltr"
+            lang="en"
+            placeholder="e.g. not permanent"
+            value={definition}
+            onChange={(e) => setDefinition(e.target.value)}
+          />
+        </label>
 
         <label className="field">
           <span>קבוצה (לא חובה, למשל "עמוד 41")</span>

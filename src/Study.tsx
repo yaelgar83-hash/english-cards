@@ -4,9 +4,10 @@ import Flashcards from './Flashcards';
 import Spelling from './Spelling';
 import Quiz from './Quiz';
 import Game, { canPlayGame } from './Game';
+import Match from './Match';
 
 export type Direction = 'en-he' | 'he-en';
-type Mode = 'cards' | 'spelling' | 'quiz' | 'game';
+type Mode = 'cards' | 'spelling' | 'quiz' | 'game' | 'match';
 
 interface Selection {
   groups: string[]; // empty = every group
@@ -76,6 +77,7 @@ export default function Study({ words, onChange, onGoLibrary }: Props) {
       setSession(null);
       onChange();
     };
+    if (session.mode === 'match') return <Match words={session.words} library={words} onExit={exit} />;
     if (session.mode === 'game') return <Game words={session.words} library={words} onExit={exit} />;
     if (session.mode === 'quiz') {
       return (
@@ -171,6 +173,13 @@ export default function Study({ words, onChange, onGoLibrary }: Props) {
             onClick={() => setSession({ mode: 'game', words: chosen })}
           >
             🎯 משחק
+          </button>
+          <button
+            className="btn primary big mode-wide"
+            disabled={chosen.length === 0}
+            onClick={() => setSession({ mode: 'match', words: chosen })}
+          >
+            🧩 התאמה (כמו במבחן)
           </button>
         </div>
       </div>

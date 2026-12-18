@@ -48,6 +48,7 @@ export function readBackup(text: string): Word[] {
       chosen: chosen < translations.length ? chosen : 0,
       starred: raw.starred === true,
       group: typeof raw.group === 'string' && raw.group.trim() ? raw.group.trim() : undefined,
+      definition: typeof raw.definition === 'string' && raw.definition.trim() ? raw.definition.trim() : undefined,
       createdAt: num(raw.createdAt) || Date.now(),
       stats: {
         correct: num(raw.stats?.correct),
@@ -88,6 +89,7 @@ export function mergeBackup(current: Word[], backup: Word[]): { toSave: Word[]; 
       translations,
       starred: e.starred || b.starred,
       group: e.group ?? b.group,
+      definition: e.definition ?? b.definition,
       stats: moreProgress ? b.stats : e.stats,
     };
     if (JSON.stringify(merged) !== JSON.stringify(e)) {

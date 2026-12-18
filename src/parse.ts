@@ -7,6 +7,7 @@
 export interface ParsedRow {
   english: string;
   hebrew: string;
+  definition?: string; // an English explanation written after the Hebrew: "global - עולמי - relating to the whole world"
 }
 
 const HEBREW = /[\u0590-\u05FF]/;
@@ -31,8 +32,20 @@ function splitLine(line: string): ParsedRow | null {
   const h = line.search(HEBREW);
   const l = line.search(LATIN);
   if (h < 0 || l < 0) return null;
-  const [english, hebrew] = l < h ? [line.slice(0, h), line.slice(h)] : [line.slice(l), line.slice(0, l)];
-  const row = { english: clean(english), hebrew: clean(hebrew) };
+  const [english, rest] = l < h ? [line.slice(0, h), line.slice(h)] : [line.slice(l), line.slice(0, l)];
+  let hebrew = rest;
+  let definition: string | undefined;
+  if (l < h) {
+    // English again after the Hebrew = an explanation. A note like "(v)" is not one.
+    const d = rest.search(/[A-Za-z]/);
+    const tail = d > 0 ? clean(rest.slice(d)) : '';
+    if ((tail.match(/[A-Za-z]/g) ?? []).length >= 3) {
+      hebrew = rest.slice(0, d);
+      definition = tail;
+    }
+  }
+  const row: ParsedRow = { english: clean(english), hebrew: clean(hebrew) };
+  if (definition) row.definition = definition;
   if (!LATIN.test(row.english) || !HEBREW.test(row.hebrew)) return null;
   if (HEADER_EN.test(row.english) && HEADER_HE.test(row.hebrew)) return null; // a table's title row
   return row;

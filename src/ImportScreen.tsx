@@ -12,8 +12,9 @@ interface Props {
 type Mode = 'paste' | 'manual';
 
 const AI_REQUEST =
-  'תכין לי רשימה של המילים באנגלית עם התרגום שלהן לעברית. ' +
-  'כל מילה בשורה נפרדת, בצורה הזאת: מילה באנגלית - תרגום בעברית. בלי מספור ובלי הסברים.';
+  'תכין לי רשימה של המילים באנגלית עם התרגום שלהן לעברית והסבר קצר באנגלית. ' +
+  'כל מילה בשורה נפרדת, בצורה הזאת: מילה באנגלית - תרגום בעברית - הסבר קצר באנגלית. ' +
+  'לדוגמה: temporary - זמני - not permanent. בלי מספור ובלי שום טקסט נוסף.';
 
 /**
  * Adds rows to the library. A word she already has keeps its chosen translation;
@@ -32,12 +33,17 @@ function addRows(words: Word[], rows: ParsedRow[], group: string) {
         if (!changed.has(existing.id)) updated++;
         changed.set(existing.id, existing);
       }
+      if (r.definition && !existing.definition) {
+        existing.definition = r.definition;
+        if (!changed.has(existing.id)) updated++;
+        changed.set(existing.id, existing);
+      }
       if (group.trim() && !existing.group) {
         existing.group = group.trim();
         changed.set(existing.id, existing);
       }
     } else {
-      const w = makeWord(r.english, [r.hebrew], group);
+      const w = makeWord(r.english, [r.hebrew], group, r.definition);
       byEnglish.set(r.english.toLowerCase(), w);
       changed.set(w.id, w);
       added++;
@@ -124,6 +130,7 @@ function PasteList({ words, group, setMessage, onDone }: PartProps & { onDone: (
       <p className="muted small paste-help">
         מעתיקים את רשימת המילים שהבינה המלאכותית הכינה (כמו שמכינים ל-Quizlet) ומדביקים כאן.
         כל מילה בשורה עם התרגום שלה. לא משנה אם ביניהן יש מקף, נקודתיים או טבלה, ואם יש מספור.
+        אם אחרי התרגום כתוב גם הסבר קצר באנגלית, הוא יישמר לתרגיל ההתאמה.
       </p>
 
       <textarea
@@ -145,9 +152,10 @@ function PasteList({ words, group, setMessage, onDone }: PartProps & { onDone: (
           </div>
           <ul className="preview">
             {rows.slice(0, 100).map((r, i) => (
-              <li key={i}>
+              <li key={i} className={r.definition ? 'with-def' : ''}>
                 <span className="en" dir="ltr" lang="en">{r.english}</span>
                 <span className="he">{r.hebrew}</span>
+                {r.definition && <span className="def" dir="ltr" lang="en">{r.definition}</span>}
               </li>
             ))}
           </ul>
@@ -162,7 +170,7 @@ function PasteList({ words, group, setMessage, onDone }: PartProps & { onDone: (
 
       <details className="howto">
         <summary>בקשה מוכנה לבינה המלאכותית</summary>
-        <p className="small">אם הרשימה לא נקראת טוב, אפשר לבקש מהבינה המלאכותית לסדר אותה כך:</p>
+        <p className="small">אפשר לבקש מהבינה המלאכותית לסדר את הרשימה כך (כולל הסבר באנגלית לתרגיל ההתאמה):</p>
         <blockquote className="ai-request">{AI_REQUEST}</blockquote>
         <button className="btn small" onClick={copyRequest}>{copied ? '✓ הועתק' : 'העתקת הבקשה'}</button>
       </details>
@@ -173,6 +181,7 @@ function PasteList({ words, group, setMessage, onDone }: PartProps & { onDone: (
 function ManualEntry({ words, group, setMessage, onChange }: PartProps & { onChange: () => void }) {
   const [english, setEnglish] = useState('');
   const [hebrew, setHebrew] = useState('');
+  const [definition, setDefinition] = useState('');
   const [recent, setRecent] = useState<ParsedRow[]>([]);
   const [error, setError] = useState('');
   const enRef = useRef<HTMLInputElement>(null);
@@ -180,7 +189,7 @@ function ManualEntry({ words, group, setMessage, onChange }: PartProps & { onCha
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    const row = { english: english.trim(), hebrew: hebrew.trim() };
+    const row: ParsedRow = { english: english.trim(), hebrew: hebrew.trim(), definition: definition.trim() || undefined };
     if (!row.english) return enRef.current?.focus();
     if (!row.hebrew) return heRef.current?.focus();
     setError('');
@@ -197,6 +206,7 @@ function ManualEntry({ words, group, setMessage, onChange }: PartProps & { onCha
     setRecent((r) => [row, ...r].slice(0, 20));
     setEnglish('');
     setHebrew('');
+    setDefinition('');
     enRef.current?.focus();
   }
 
@@ -226,6 +236,17 @@ function ManualEntry({ words, group, setMessage, onChange }: PartProps & { onCha
       <label className="field">
         <span>התרגום בעברית (כמו שנלמד בבית הספר)</span>
         <input ref={heRef} enterKeyHint="done" value={hebrew} onChange={(e) => setHebrew(e.target.value)} />
+      </label>
+      <label className="field">
+        <span>הסבר קצר באנגלית (לא חובה, לתרגיל ההתאמה)</span>
+        <input
+          dir="ltr"
+          lang="en"
+          enterKeyHint="done"
+          placeholder="e.g. not permanent"
+          value={definition}
+          onChange={(e) => setDefinition(e.target.value)}
+        />
       </label>
       {error && <p className="error">{error}</p>}
       <button className="btn primary big manual-add" type="submit">+ הוספה</button>

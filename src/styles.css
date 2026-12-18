@@ -418,3 +418,36 @@ input, select, textarea { font-size: 16px; }
 .answers-list li.ok > span:first-child { color: var(--ok); font-weight: 700; }
 .answers-list li.no > span:first-child { color: var(--danger); font-weight: 700; }
 .answers-list .he { color: var(--muted); }
+.preview li.with-def { flex-wrap: wrap; }
+.preview .def { flex-basis: 100%; color: var(--blue); font-size: .85rem; text-align: left; }
+
+/* Matching exercise */
+.mode-wide { grid-column: 1 / -1; }
+.match { display: flex; flex-direction: column; gap: 12px; }
+.match-words { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.match-word {
+  width: 100%; text-align: left; border: 2px solid var(--blue-soft); background: #fff; border-radius: 12px;
+  padding: 10px 12px; font-size: 1.05rem; font-weight: 600; cursor: pointer; color: var(--text);
+}
+.match-word:hover:not(:disabled) { border-color: var(--blue); }
+.match-word.used { background: var(--blue-softer); border-color: var(--blue); color: var(--blue-dark); }
+.match-word.answer { border-color: var(--ok); background: #f0fdf4; }
+.match-word:disabled { cursor: default; }
+.mw-num { color: var(--blue); font-weight: 800; }
+.match-defs { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.match-defs li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff; border: 2px solid var(--line);
+  border-radius: 14px; padding: 10px 12px; cursor: pointer;
+}
+.match-defs li.active { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-softer); }
+.match-defs li.right { border-color: var(--ok); background: #f0fdf4; }
+.match-defs li.wrong { border-color: var(--danger); background: #fef2f2; }
+.slot {
+  flex: none; width: 40px; height: 36px; border-bottom: 3px solid var(--blue); display: flex; align-items: center;
+  justify-content: center; font-weight: 800; font-size: 1.2rem; color: var(--blue-dark);
+}
+.match-defs li.right .slot { border-color: var(--ok); color: var(--ok); }
+.match-defs li.wrong .slot { border-color: var(--danger); color: var(--danger); text-decoration: line-through; }
+.def-text { flex: 1; font-size: 1.05rem; }
+.def-fix { flex-basis: 100%; color: var(--danger); font-size: .9rem; }
+.review-def { color: var(--blue); font-style: italic; margin-top: 2px; }

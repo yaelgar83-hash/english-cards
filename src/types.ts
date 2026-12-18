@@ -15,6 +15,8 @@ export interface Word {
   starred: boolean;
   /** Optional group name, e.g. "עמוד 41"; used later to pick words for a session. */
   group?: string;
+  /** A short explanation in English, e.g. "not permanent"; used by the matching exercise. */
+  definition?: string;
   createdAt: number;
   stats: WordStats;
 }
@@ -28,7 +30,7 @@ export function newId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
 
-export function makeWord(english: string, translations: string[], group?: string): Word {
+export function makeWord(english: string, translations: string[], group?: string, definition?: string): Word {
   return {
     id: newId(),
     english: english.trim(),
@@ -36,6 +38,7 @@ export function makeWord(english: string, translations: string[], group?: string
     chosen: 0,
     starred: false,
     group: group?.trim() || undefined,
+    definition: definition?.trim() || undefined,
     createdAt: Date.now(),
     stats: { correct: 0, wrong: 0 },
   };

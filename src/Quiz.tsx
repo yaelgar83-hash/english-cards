@@ -296,7 +296,7 @@ function QuizReview({ results, live, onRetry, onPractice, onNew, onExit }: Revie
               <button className="btn primary" onClick={() => onPractice(mistakeWords)}>🃏 לתרגל אותן בכרטיסיות</button>
               <button className="btn primary" onClick={() => onRetry(mistakeWords)}>📝 בוחן רק עליהן</button>
               <button className="btn" disabled={starred} onClick={starAll}>
-                {starred ? '✓ סומנו בכוכבית' : '★ לסמן אותן בכוכבית'}
+                {starred ? '✓ סומנו בכוכבית' : mistakes.length === 1 ? '★ לסמן אותה בכוכבית' : '★ לסמן אותן בכוכבית'}
               </button>
             </div>
             <p className="muted small">
