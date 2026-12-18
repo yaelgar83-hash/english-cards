@@ -240,3 +240,51 @@ input, select, textarea { font-size: 16px; }
 .wrong-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
 .wrong-list li:last-child { border-bottom: 0; }
 .wrong-list .he { color: var(--muted); }
+
+/* Study start bar with several modes */
+.start-bar { flex-direction: column; align-items: stretch; }
+.start-count { text-align: center; color: var(--muted); }
+.mode-buttons { display: flex; gap: 10px; }
+.mode-buttons .btn { flex: 1; }
+
+/* Spelling */
+.spelling { display: flex; flex-direction: column; gap: 12px; }
+.sp-card {
+  position: relative; background: #fff; border: 2px solid var(--blue-soft); border-radius: 22px;
+  min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 44px 18px 18px; box-shadow: 0 10px 30px rgba(30, 58, 138, .12); transition: border-color .2s, background .2s;
+}
+.sp-card.correct { border-color: var(--ok); background: #f0fdf4; }
+.sp-card.failed { border-color: var(--danger); background: #fef2f2; }
+.sp-prompt { font-size: 2rem; font-weight: 700; text-align: center; line-height: 1.3; }
+.sp-notes { display: inline-block; margin-inline-start: 8px; font-size: 1rem; color: var(--muted); font-weight: 400; }
+.speak.inline { position: static; margin-top: 10px; }
+.speak.small { width: 40px; height: 40px; font-size: 1.1rem; margin: 0 0 0 10px; vertical-align: middle; }
+.sp-feedback { text-align: center; font-weight: 700; }
+.sp-feedback.bad { color: var(--danger); }
+.sp-feedback.good { color: var(--ok); }
+.sp-feedback.big { font-size: 1.4rem; }
+.sp-hint { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hint-boxes { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.hint-box {
+  width: 30px; height: 38px; border-bottom: 3px solid var(--blue); background: var(--blue-softer);
+  border-radius: 6px 6px 0 0; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.2rem; color: var(--blue-dark); font-family: 'Segoe UI', Arial, sans-serif;
+}
+.hint-gap { width: 14px; }
+.hint-mark { font-weight: 700; font-size: 1.2rem; align-self: flex-end; }
+.sp-answer { text-align: center; }
+.sp-correct { font-size: 1.8rem; font-weight: 700; color: var(--blue-dark); }
+.sp-yours { color: var(--muted); }
+.sp-form { display: flex; flex-direction: column; gap: 10px; }
+.sp-input {
+  border: 2px solid var(--blue-soft); border-radius: 14px; padding: 14px; font-size: 1.3rem; text-align: center;
+  outline: 0; background: #fff; width: 100%;
+}
+.sp-input:focus { border-color: var(--blue); }
+.sp-input[readonly] { background: var(--blue-softer); }
+.sp-input.shake { animation: shake .35s; border-color: var(--danger); }
+@keyframes shake {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}

@@ -3,6 +3,7 @@ import { saveWord } from './db';
 import { speak, canSpeak, type Lang } from './speech';
 import { chosenTranslation, type Word } from './types';
 import type { Direction } from './Study';
+import RoundSummary, { shuffled, withAnswer } from './RoundSummary';
 
 interface Props {
   words: Word[];
@@ -12,15 +13,6 @@ interface Props {
 }
 
 const SWIPE_DISTANCE = 90; // pixels the card must travel to count as a swipe
-
-function shuffled<T>(list: T[]): T[] {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 export default function Flashcards({ words, direction, shuffle, onExit }: Props) {
   const order = (list: Word[]) => (shuffle ? shuffled(list) : list);
@@ -50,14 +42,7 @@ export default function Flashcards({ words, direction, shuffle, onExit }: Props)
     (knew: boolean) => {
       if (!word || leaving) return;
       setLeaving(knew ? 'right' : 'left');
-      persist({
-        ...word,
-        stats: {
-          correct: word.stats.correct + (knew ? 1 : 0),
-          wrong: word.stats.wrong + (knew ? 0 : 1),
-          lastPracticed: Date.now(),
-        },
-      });
+      persist(withAnswer(word, knew));
       if (!knew) setWrong((ws) => [...ws, word]);
       // Let the card fly off before showing the next one.
       setTimeout(() => {
@@ -101,42 +86,15 @@ export default function Flashcards({ words, direction, shuffle, onExit }: Props)
 
   // ---- End of round ----
   if (done) {
-    const total = queue.length;
-    const knew = total - wrong.length;
     return (
-      <div className="round-summary">
-        {wrong.length === 0 ? (
-          <>
-            <div className="big-emoji">🎉</div>
-            <h2>{round === 1 ? 'כל הכבוד! ידעת את כל המילים' : 'כל הכבוד! עכשיו את יודעת את כולן'}</h2>
-            <p className="muted">{words.length} מילים{round > 1 ? ` · ${round} סיבובים` : ''}</p>
-            <div className="row-buttons">
-              <button className="btn primary" onClick={onExit}>סיום</button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="big-emoji">💪</div>
-            <h2>סוף סיבוב {round}</h2>
-            <div className="score">
-              <span className="good">✓ ידעתי: {knew}</span>
-              <span className="bad">✗ לא ידעתי: {wrong.length}</span>
-            </div>
-            <ul className="wrong-list">
-              {wrong.map((w) => (
-                <li key={w.id}>
-                  <span className="en" dir="ltr" lang="en">{w.english}</span>
-                  <span className="he">{chosenTranslation(w)}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="row-buttons">
-              <button className="btn primary" onClick={nextRound}>סיבוב נוסף על {wrong.length} המילים האלה</button>
-              <button className="btn" onClick={onExit}>סיום</button>
-            </div>
-          </>
-        )}
-      </div>
+      <RoundSummary
+        round={round}
+        sessionSize={words.length}
+        roundSize={queue.length}
+        wrong={wrong}
+        onNextRound={nextRound}
+        onExit={onExit}
+      />
     );
   }
 

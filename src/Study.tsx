@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { Word } from './types';
 import Flashcards from './Flashcards';
+import Spelling from './Spelling';
 
 export type Direction = 'en-he' | 'he-en';
+type Mode = 'cards' | 'spelling';
 
 interface Selection {
   groups: string[]; // empty = every group
@@ -38,7 +40,7 @@ interface Props {
 
 export default function Study({ words, onChange, onGoLibrary }: Props) {
   const [sel, setSel] = useState<Selection>(loadSelection);
-  const [session, setSession] = useState<Word[] | null>(null);
+  const [session, setSession] = useState<{ mode: Mode; words: Word[] } | null>(null);
 
   const groups = useMemo(() => {
     const named = [...new Set(words.map((w) => w.group).filter((g): g is string => !!g))].sort();
@@ -68,16 +70,14 @@ export default function Study({ words, onChange, onGoLibrary }: Props) {
   }
 
   if (session) {
-    return (
-      <Flashcards
-        words={session}
-        direction={sel.direction}
-        shuffle={sel.shuffle}
-        onExit={() => {
-          setSession(null);
-          onChange();
-        }}
-      />
+    const exit = () => {
+      setSession(null);
+      onChange();
+    };
+    return session.mode === 'cards' ? (
+      <Flashcards words={session.words} direction={sel.direction} shuffle={sel.shuffle} onExit={exit} />
+    ) : (
+      <Spelling words={session.words} shuffle={sel.shuffle} onExit={exit} />
     );
   }
 
@@ -125,7 +125,7 @@ export default function Study({ words, onChange, onGoLibrary }: Props) {
       </section>
 
       <section className="setup-block">
-        <h3>מה יופיע קודם על הקלף?</h3>
+        <h3>בכרטיסיות: מה יופיע קודם על הקלף?</h3>
         <div className="segmented">
           <button className={sel.direction === 'en-he' ? 'on' : ''} onClick={() => update({ direction: 'en-he' })}>
             אנגלית ← לתרגם לעברית
@@ -141,10 +141,15 @@ export default function Study({ words, onChange, onGoLibrary }: Props) {
       </section>
 
       <div className="start-bar">
-        <span>{chosen.length === 0 ? 'אין מילים שמתאימות לבחירה' : `נבחרו ${chosen.length} מילים`}</span>
-        <button className="btn primary big" disabled={chosen.length === 0} onClick={() => setSession(chosen)}>
-          🃏 כרטיסיות
-        </button>
+        <span className="start-count">{chosen.length === 0 ? 'אין מילים שמתאימות לבחירה' : `נבחרו ${chosen.length} מילים`}</span>
+        <div className="mode-buttons">
+          <button className="btn primary big" disabled={chosen.length === 0} onClick={() => setSession({ mode: 'cards', words: chosen })}>
+            🃏 כרטיסיות
+          </button>
+          <button className="btn primary big" disabled={chosen.length === 0} onClick={() => setSession({ mode: 'spelling', words: chosen })}>
+            ✍️ איות
+          </button>
+        </div>
       </div>
     </div>
   );
