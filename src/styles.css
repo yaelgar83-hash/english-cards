@@ -288,3 +288,36 @@ input, select, textarea { font-size: 16px; }
   20%, 60% { transform: translateX(-8px); }
   40%, 80% { transform: translateX(8px); }
 }
+
+/* Quiz */
+.mode-buttons .btn.big { padding: 12px 8px; }
+.segmented button:disabled { opacity: .4; cursor: default; }
+.fc-top h2 { margin: 0; }
+.quiz { display: flex; flex-direction: column; gap: 12px; }
+.quiz-score { color: var(--ok); }
+.quiz-card {
+  position: relative; background: #fff; border: 2px solid var(--blue-soft); border-radius: 22px;
+  padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  box-shadow: 0 10px 30px rgba(30, 58, 138, .12);
+}
+.quiz-word { font-size: 2.2rem; font-weight: 700; text-align: center; word-break: break-word; }
+.quiz-shown { font-size: 1.6rem; font-weight: 700; color: var(--blue-dark); margin-top: 6px; text-align: center; }
+.quiz-options, .quiz-tf { display: grid; gap: 10px; }
+.quiz-tf { grid-template-columns: 1fr 1fr; }
+.quiz-option {
+  display: flex; align-items: center; gap: 12px; justify-content: center; min-height: 56px;
+  border: 2px solid var(--blue-soft); background: #fff; border-radius: 14px; padding: 12px 14px;
+  font-size: 1.15rem; font-weight: 600; cursor: pointer; text-align: center; transition: background .15s, border-color .15s;
+}
+.quiz-options .quiz-option { justify-content: flex-start; text-align: start; }
+.quiz-option:hover { border-color: var(--blue); }
+.quiz-option.right { background: #dcfce7; border-color: var(--ok); color: #14532d; }
+.quiz-option.wrong { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+.quiz-option.dim { opacity: .45; }
+.opt-num {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--blue-softer); color: var(--blue);
+  display: flex; align-items: center; justify-content: center; font-size: .85rem;
+}
+.quiz-correction { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.quiz-grade { font-size: 3.5rem; font-weight: 800; color: var(--blue); line-height: 1; }
+.round-summary h3 { color: var(--blue-dark); }

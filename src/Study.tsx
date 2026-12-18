@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import type { Word } from './types';
 import Flashcards from './Flashcards';
 import Spelling from './Spelling';
+import Quiz from './Quiz';
 
 export type Direction = 'en-he' | 'he-en';
-type Mode = 'cards' | 'spelling';
+type Mode = 'cards' | 'spelling' | 'quiz';
 
 interface Selection {
   groups: string[]; // empty = every group
@@ -74,6 +75,7 @@ export default function Study({ words, onChange, onGoLibrary }: Props) {
       setSession(null);
       onChange();
     };
+    if (session.mode === 'quiz') return <Quiz words={session.words} library={words} onExit={exit} />;
     return session.mode === 'cards' ? (
       <Flashcards words={session.words} direction={sel.direction} shuffle={sel.shuffle} onExit={exit} />
     ) : (
@@ -148,6 +150,9 @@ export default function Study({ words, onChange, onGoLibrary }: Props) {
           </button>
           <button className="btn primary big" disabled={chosen.length === 0} onClick={() => setSession({ mode: 'spelling', words: chosen })}>
             ✍️ איות
+          </button>
+          <button className="btn primary big" disabled={chosen.length === 0} onClick={() => setSession({ mode: 'quiz', words: chosen })}>
+            📝 בוחן
           </button>
         </div>
       </div>
