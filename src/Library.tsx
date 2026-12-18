@@ -48,10 +48,9 @@ export default function Library({ words, onChange, onGoImport }: Props) {
       <div className="empty">
         <div className="empty-icon">🃏</div>
         <h2>הספרייה עדיין ריקה</h2>
-        <p className="muted">אפשר להוסיף מילים אחת־אחת, או לייבא סט שלם מ-Quizlet.</p>
+        <p className="muted">אפשר להדביק רשימת מילים מהבינה המלאכותית, או להקליד מילים אחת־אחת.</p>
         <div className="row-buttons">
-          <button className="btn primary" onClick={onGoImport}>ייבוא מ-Quizlet</button>
-          <button className="btn" onClick={() => setEditing(makeWord('', ['']))}>+ מילה חדשה</button>
+          <button className="btn primary" onClick={onGoImport}>➕ הוספת מילים</button>
         </div>
         {editing && (
           <WordEditor

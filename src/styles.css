@@ -329,3 +329,15 @@ input, select, textarea { font-size: 16px; }
 .restore-choices .btn { display: flex; flex-direction: column; gap: 2px; border-radius: 14px; margin: 0; }
 .restore-choices .btn.danger { margin-inline-start: 0; }
 .choice-note { font-weight: 400; font-size: .8rem; opacity: .85; }
+
+/* Add words */
+.import .segmented { margin-bottom: 4px; }
+.paste-help { margin: 14px 0 8px; line-height: 1.6; }
+.ai-request {
+  margin: 8px 0; padding: 10px 12px; background: var(--blue-softer); border-inline-start: 4px solid var(--blue);
+  border-radius: 8px; line-height: 1.6;
+}
+.import .howto { margin-top: 16px; }
+.manual { display: flex; flex-direction: column; }
+.manual-add { margin-top: 16px; }
+.recent-title { color: var(--muted); font-size: .95rem; margin: 20px 0 8px; }

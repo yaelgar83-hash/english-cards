@@ -11,7 +11,7 @@ type Screen = 'library' | 'study' | 'import' | 'backup';
 const TABS: { id: Screen; icon: string; label: string }[] = [
   { id: 'library', icon: '📚', label: 'ספריית מילים' },
   { id: 'study', icon: '🃏', label: 'לימוד' },
-  { id: 'import', icon: '📥', label: 'ייבוא' },
+  { id: 'import', icon: '➕', label: 'הוספה' },
   { id: 'backup', icon: '💾', label: 'גיבוי' },
 ];
 
@@ -45,6 +45,7 @@ export default function App() {
         ) : (
           <ImportScreen
             words={words}
+            onChange={reload}
             onDone={async () => {
               await reload();
               setScreen('library');
