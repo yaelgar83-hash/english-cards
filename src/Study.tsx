@@ -3,9 +3,10 @@ import type { Word } from './types';
 import Flashcards from './Flashcards';
 import Spelling from './Spelling';
 import Quiz from './Quiz';
+import Game, { canPlayGame } from './Game';
 
 export type Direction = 'en-he' | 'he-en';
-type Mode = 'cards' | 'spelling' | 'quiz';
+type Mode = 'cards' | 'spelling' | 'quiz' | 'game';
 
 interface Selection {
   groups: string[]; // empty = every group
@@ -75,6 +76,7 @@ export default function Study({ words, onChange, onGoLibrary }: Props) {
       setSession(null);
       onChange();
     };
+    if (session.mode === 'game') return <Game words={session.words} library={words} onExit={exit} />;
     if (session.mode === 'quiz') return <Quiz words={session.words} library={words} onExit={exit} />;
     return session.mode === 'cards' ? (
       <Flashcards words={session.words} direction={sel.direction} shuffle={sel.shuffle} onExit={exit} />
@@ -153,6 +155,13 @@ export default function Study({ words, onChange, onGoLibrary }: Props) {
           </button>
           <button className="btn primary big" disabled={chosen.length === 0} onClick={() => setSession({ mode: 'quiz', words: chosen })}>
             📝 בוחן
+          </button>
+          <button
+            className="btn primary big"
+            disabled={chosen.length === 0 || !canPlayGame(words)}
+            onClick={() => setSession({ mode: 'game', words: chosen })}
+          >
+            🎯 משחק
           </button>
         </div>
       </div>

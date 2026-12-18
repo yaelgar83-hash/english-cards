@@ -341,3 +341,63 @@ input, select, textarea { font-size: 16px; }
 .manual { display: flex; flex-direction: column; }
 .manual-add { margin-top: 16px; }
 .recent-title { color: var(--muted); font-size: .95rem; margin: 20px 0 8px; }
+
+/* Word shooter game */
+.game-rules p { margin: 8px 0; line-height: 1.6; }
+.game { display: flex; flex-direction: column; gap: 8px; margin: -8px -8px 0; }
+.game-hud { display: flex; align-items: center; gap: 10px; }
+.game-hud .btn.small { padding: 4px 12px; }
+.hearts { font-size: 1.05rem; letter-spacing: 1px; }
+.lost-hearts { opacity: .5; }
+.game-score { font-weight: 800; color: var(--blue-dark); font-size: 1.2rem; margin-inline-start: auto; }
+.arena {
+  position: relative; overflow: hidden; border-radius: 20px; touch-action: none; user-select: none; -webkit-user-select: none;
+  height: max(340px, calc(100dvh - 310px - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
+  border-radius: 0 0 20px 20px;
+  background:
+    radial-gradient(1.5px 1.5px at 20% 30%, #fff8, transparent),
+    radial-gradient(1.5px 1.5px at 70% 15%, #fff8, transparent),
+    radial-gradient(1px 1px at 40% 70%, #fff6, transparent),
+    radial-gradient(1px 1px at 85% 55%, #fff6, transparent),
+    radial-gradient(1.5px 1.5px at 10% 85%, #fff6, transparent),
+    linear-gradient(180deg, #0b1e5b 0%, #1e3a8a 60%, #1d4ed8 100%);
+}
+.game-prompt {
+  padding: 10px 12px; text-align: center; background: #0b1e5b; color: #fff; border-radius: 20px 20px 0 0; margin-bottom: -8px;
+  position: relative; z-index: 3;
+  font-size: 1.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.prompt-speak { border: 0; background: rgba(255, 255, 255, .15); border-radius: 50%; width: 36px; height: 36px; cursor: pointer; font-size: 1rem; }
+.streak { font-size: .95rem; background: #f59e0b; color: #fff; border-radius: 999px; padding: 2px 10px; }
+.target {
+  position: absolute; z-index: 2; white-space: nowrap;
+  background: #fff; color: var(--blue-dark); border: 0; border-radius: 14px; padding: 8px 10px;
+  font-weight: 700; font-size: 1rem; line-height: 1.2; cursor: crosshair;
+  box-shadow: 0 0 0 3px rgba(147, 197, 253, .6), 0 6px 16px rgba(0, 0, 0, .3);
+  transition: opacity .3s, transform .3s, background .2s;
+}
+.target.hit { background: #22c55e; color: #fff; opacity: 0; transition-duration: .55s; }
+.target.wrong { background: #ef4444; color: #fff; animation: shake .35s; opacity: 0; transition: opacity .3s .35s; pointer-events: none; }
+.target.fade { opacity: 0; pointer-events: none; }
+.laser { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.laser line { stroke: #fde047; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 6px #fde047); }
+.cannon {
+  position: absolute; bottom: -14px; left: 50%; width: 22px; height: 60px; z-index: 2;
+  background: linear-gradient(90deg, #cbd5e1, #fff 50%, #cbd5e1); border-radius: 11px 11px 4px 4px;
+  transform-origin: 50% 100%; transition: transform .08s;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .25);
+}
+.cannon::after {
+  content: ''; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%);
+  width: 64px; height: 32px; border-radius: 32px 32px 0 0; background: #fff;
+}
+.reveal {
+  position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); z-index: 4;
+  background: #fff; color: var(--danger); border-radius: 12px; padding: 8px 16px; font-size: 1.1rem; white-space: nowrap;
+}
+.reveal b { color: var(--blue-dark); }
+.pause-cover {
+  position: absolute; inset: 0; z-index: 5; background: rgba(11, 30, 91, .75); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-size: 1.6rem; font-weight: 700;
+}
+.mode-buttons { display: grid; grid-template-columns: 1fr 1fr; }
