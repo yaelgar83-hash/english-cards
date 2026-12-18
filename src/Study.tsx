@@ -77,7 +77,16 @@ export default function Study({ words, onChange, onGoLibrary }: Props) {
       onChange();
     };
     if (session.mode === 'game') return <Game words={session.words} library={words} onExit={exit} />;
-    if (session.mode === 'quiz') return <Quiz words={session.words} library={words} onExit={exit} />;
+    if (session.mode === 'quiz') {
+      return (
+        <Quiz
+          words={session.words}
+          library={words}
+          onExit={exit}
+          onPractice={(ws) => setSession({ mode: 'cards', words: ws })}
+        />
+      );
+    }
     return session.mode === 'cards' ? (
       <Flashcards words={session.words} direction={sel.direction} shuffle={sel.shuffle} onExit={exit} />
     ) : (

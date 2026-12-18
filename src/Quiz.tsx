@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { saveWord } from './db';
+import { saveWord, saveWords } from './db';
 import { canSpeak, speak } from './speech';
 import { buildQuestions, distinctTranslations, type Question, type QuizKind } from './quizQuestions';
 import { withAnswer } from './RoundSummary';
@@ -9,6 +9,7 @@ interface Props {
   words: Word[]; // the words picked for this session
   library: Word[]; // every word, for the wrong answers
   onExit: () => void;
+  onPractice: (words: Word[]) => void; // practice these words in flashcards
 }
 
 type Count = 5 | 10 | 20 | 'all';
@@ -19,6 +20,7 @@ interface Settings {
 interface Result {
   question: Question;
   correct: boolean;
+  picked: string | boolean; // what she answered
 }
 
 const STORE_KEY = 'ec.quiz';
@@ -32,7 +34,7 @@ function loadSettings(): Settings {
   }
 }
 
-export default function Quiz({ words, library, onExit }: Props) {
+export default function Quiz({ words, library, onExit, onPractice }: Props) {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -70,7 +72,7 @@ export default function Quiz({ words, library, onExit }: Props) {
     if (!q || picked !== null) return;
     const correct = q.kind === 'mc' ? value === q.answer : value === q.isTrue;
     setPicked(value);
-    setResults((r) => [...r, { question: q, correct }]);
+    setResults((r) => [...r, { question: q, correct, picked: value }]);
     const updated = withAnswer(live.current.get(q.word.id) ?? q.word, correct);
     live.current.set(updated.id, updated);
     saveWord(updated);
@@ -150,37 +152,15 @@ export default function Quiz({ words, library, onExit }: Props) {
 
   // ---- Summary ----
   if (!q) {
-    const right = results.filter((r) => r.correct).length;
-    const mistakes = results.filter((r) => !r.correct).map((r) => r.question.word);
-    const percent = Math.round((right / results.length) * 100);
     return (
-      <div className="round-summary">
-        <div className="big-emoji">{percent === 100 ? '🏆' : percent >= 80 ? '🎉' : percent >= 55 ? '👍' : '💪'}</div>
-        <div className="quiz-grade">{percent}</div>
-        <p className="muted">{right} תשובות נכונות מתוך {results.length}</p>
-        {mistakes.length > 0 && (
-          <>
-            <h3>כדאי לחזור על:</h3>
-            <ul className="wrong-list">
-              {mistakes.map((w) => (
-                <li key={w.id}>
-                  <span className="en" dir="ltr" lang="en">{w.english}</span>
-                  <span className="he">{chosenTranslation(w)}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        <div className="row-buttons">
-          {mistakes.length > 0 && (
-            <button className="btn primary" onClick={() => start(mistakes, mistakes.length)}>
-              בוחן על הטעויות ({mistakes.length})
-            </button>
-          )}
-          <button className="btn" onClick={() => setQuestions(null)}>בוחן חדש</button>
-          <button className="btn" onClick={onExit}>סיום</button>
-        </div>
-      </div>
+      <QuizReview
+        results={results}
+        live={live.current}
+        onRetry={(ws) => start(ws, ws.length)}
+        onPractice={onPractice}
+        onNew={() => setQuestions(null)}
+        onExit={onExit}
+      />
     );
   }
 
@@ -244,6 +224,105 @@ export default function Quiz({ words, library, onExit }: Props) {
           </div>
         )
       )}
+    </div>
+  );
+}
+
+interface ReviewProps {
+  results: Result[];
+  live: Map<string, Word>;
+  onRetry: (words: Word[]) => void;
+  onPractice: (words: Word[]) => void;
+  onNew: () => void;
+  onExit: () => void;
+}
+
+/** End of a quiz: the score, then a summary of what to go over again. */
+function QuizReview({ results, live, onRetry, onPractice, onNew, onExit }: ReviewProps) {
+  const right = results.filter((r) => r.correct).length;
+  const mistakes = results.filter((r) => !r.correct);
+  const mistakeWords = mistakes.map((r) => live.get(r.question.word.id) ?? r.question.word);
+  const percent = Math.round((right / results.length) * 100);
+  const [starred, setStarred] = useState(false);
+
+  async function starAll() {
+    const updated = mistakeWords.map((w) => ({ ...w, starred: true }));
+    updated.forEach((w) => live.set(w.id, w));
+    await saveWords(updated);
+    setStarred(true);
+  }
+
+  /** What she answered, in words. */
+  function yourAnswer(r: Result): string {
+    const q = r.question;
+    if (q.kind === 'mc') return String(r.picked);
+    return `${q.shown} – ${r.picked ? 'סימנת "נכון"' : 'סימנת "לא נכון"'}`;
+  }
+
+  return (
+    <div className="round-summary quiz-review">
+      <div className="big-emoji">{percent === 100 ? '🏆' : percent >= 80 ? '🎉' : percent >= 55 ? '👍' : '💪'}</div>
+      <div className="quiz-grade">{percent}</div>
+      <p className="muted">{right} תשובות נכונות מתוך {results.length}</p>
+
+      <section className="review-box">
+        <h3>📋 סיכום: מה צריך לחזור עליו</h3>
+        {mistakes.length === 0 ? (
+          <p>אין טעויות, אין על מה לחזור. כל הכבוד! 🌟</p>
+        ) : (
+          <>
+            <p className="muted small">
+              {mistakes.length === 1 ? 'מילה אחת' : `${mistakes.length} מילים`} שכדאי לחזור עליהן:
+            </p>
+            <ul className="review-list">
+              {mistakes.map((r) => {
+                const w = r.question.word;
+                return (
+                  <li key={w.id}>
+                    <div className="review-word">
+                      <span className="en" dir="ltr" lang="en">{w.english}</span>
+                      {canSpeak() && (
+                        <button className="icon-btn" onClick={() => speak(w.english, 'en')} aria-label="הקראה">🔊</button>
+                      )}
+                    </div>
+                    <div className="review-right">✓ התרגום הנכון: <b>{chosenTranslation(w)}</b></div>
+                    <div className="review-yours">✗ ענית: {yourAnswer(r)}</div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="review-actions">
+              <button className="btn primary" onClick={() => onPractice(mistakeWords)}>🃏 לתרגל אותן בכרטיסיות</button>
+              <button className="btn primary" onClick={() => onRetry(mistakeWords)}>📝 בוחן רק עליהן</button>
+              <button className="btn" disabled={starred} onClick={starAll}>
+                {starred ? '✓ סומנו בכוכבית' : '★ לסמן אותן בכוכבית'}
+              </button>
+            </div>
+            <p className="muted small">
+              מילים שסומנו בכוכבית אפשר לתרגל גם אחר כך: בלשונית "לימוד" בוחרים "רק מילים שסימנתי בכוכבית".
+            </p>
+          </>
+        )}
+      </section>
+
+      <details className="howto all-answers">
+        <summary>כל השאלות בבוחן ({results.length})</summary>
+        <ul className="answers-list">
+          {results.map((r, i) => (
+            <li key={i} className={r.correct ? 'ok' : 'no'}>
+              <span>{r.correct ? '✓' : '✗'}</span>
+              <span className="en" dir="ltr" lang="en">{r.question.word.english}</span>
+              <span className="he">{chosenTranslation(r.question.word)}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <div className="row-buttons">
+        <button className="btn" onClick={onNew}>בוחן חדש</button>
+        <button className="btn" onClick={onExit}>סיום</button>
+      </div>
     </div>
   );
 }
