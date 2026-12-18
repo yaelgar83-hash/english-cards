@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { saveWords } from './db';
 import { parseQuizlet } from './parse';
-import { makeWord, type Word } from './types';
+import { countMessage, makeWord, type Word } from './types';
 
 interface Props {
   words: Word[];
@@ -43,7 +43,7 @@ export default function ImportScreen({ words, onDone }: Props) {
     }
 
     await saveWords([...changed.values()]);
-    setMessage(`נוספו ${added} מילים חדשות${updated ? `, ו-${updated} מילים קיימות קיבלו תרגום נוסף` : ''}.`);
+    setMessage(countMessage(added, updated));
     setText('');
     setTimeout(onDone, 1800);
   }

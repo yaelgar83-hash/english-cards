@@ -28,6 +28,13 @@ export async function saveWords(words: Word[]): Promise<void> {
   await Promise.all([...words.map((w) => tx.store.put(w)), tx.done]);
 }
 
+/** Replaces the whole library with these words, in one step. */
+export async function replaceAllWords(words: Word[]): Promise<void> {
+  const tx = (await db()).transaction('words', 'readwrite');
+  await tx.store.clear();
+  await Promise.all([...words.map((w) => tx.store.put(w)), tx.done]);
+}
+
 export async function deleteWord(id: string): Promise<void> {
   await (await db()).delete('words', id);
 }

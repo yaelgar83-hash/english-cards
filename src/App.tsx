@@ -4,13 +4,15 @@ import type { Word } from './types';
 import Library from './Library';
 import ImportScreen from './ImportScreen';
 import Study from './Study';
+import Backup from './Backup';
 
-type Screen = 'library' | 'study' | 'import';
+type Screen = 'library' | 'study' | 'import' | 'backup';
 
 const TABS: { id: Screen; icon: string; label: string }[] = [
   { id: 'library', icon: '📚', label: 'ספריית מילים' },
   { id: 'study', icon: '🃏', label: 'לימוד' },
-  { id: 'import', icon: '📥', label: 'ייבוא מ-Quizlet' },
+  { id: 'import', icon: '📥', label: 'ייבוא' },
+  { id: 'backup', icon: '💾', label: 'גיבוי' },
 ];
 
 export default function App() {
@@ -38,6 +40,8 @@ export default function App() {
           <Library words={words} onChange={reload} onGoImport={() => setScreen('import')} />
         ) : screen === 'study' ? (
           <Study words={words} onChange={reload} onGoLibrary={() => setScreen('library')} />
+        ) : screen === 'backup' ? (
+          <Backup words={words} onChange={reload} />
         ) : (
           <ImportScreen
             words={words}

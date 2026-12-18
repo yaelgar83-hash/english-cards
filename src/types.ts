@@ -40,3 +40,10 @@ export function makeWord(english: string, translations: string[], group?: string
     stats: { correct: 0, wrong: 0 },
   };
 }
+
+/** "Added 3 new words, and 1 existing word was updated", in correct Hebrew for 1 or many. */
+export function countMessage(added: number, updated: number): string {
+  const a = added === 1 ? 'נוספה מילה חדשה אחת' : `נוספו ${added} מילים חדשות`;
+  const u = !updated ? '' : updated === 1 ? ', ומילה קיימת אחת עודכנה' : `, ו-${updated} מילים קיימות עודכנו`;
+  return a + u + '.';
+}
